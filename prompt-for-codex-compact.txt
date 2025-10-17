@@ -1,0 +1,107 @@
+PROMPT PARA CODEX — Sonho à Medida (compacto, pronto a colar no VS Code)
+=================================================================================
+Objetivo (1 frase)
+------------------
+Gera um repositório full‑stack pronto para desenvolvimento local e deploy (MVP) para o site "Sonho à Medida" — plataforma de experiências personalizadas com vendas únicas, subscrições, painel admin, integração Stripe, fundo solidário e página de Livro de Reclamações (pt‑PT). NÃO PERGUNTES NADA; toma decisões sensatas e marca TODOs onde for preciso.
+
+Stack e ferramentas (resumo rápido)
+-----------------------------------
+- Next.js 14 + TypeScript (App Router)
+- Tailwind CSS + shadcn/ui + lucide-react
+- Framer Motion (animações)
+- Prisma + PostgreSQL
+- NextAuth.js (email + Google)
+- Stripe Checkout + Billing (webhooks)
+- SendGrid para emails transaccionais (stub permitido)
+- Docker + docker-compose, GitHub Actions CI
+- i18n pt‑PT (next-intl ou similar)
+- Acessibilidade WCAG 2.1 AA e SEO básico
+
+Requisitos essenciais (prioridade)
+----------------------------------
+1. Landing, Explorar, Experiência detalhe, Carrinho/Checkout, Planos/Subscrição, Questionário, Sobre, Contactos, Legal (Livro de Reclamações), Admin, Parceiros, Minha Conta.
+2. Questionário personalização que gera perfil e recomenda experiências.
+3. Stripe: Checkout Session para compras; Stripe Billing para subscrições; webhooks protegidos e idempotência.
+4. Fundo Solidário: 5% (configurável) do valor das reservas vai para donations; admin aloca a charities.
+5. Livro de Reclamações: link e QR code para https://www.livroreclamacoes.pt no footer e /legal com texto obrigatório (inclui menção ao Decreto‑Lei n.º 156/2005).
+6. Upload media (local dev + interface S3); thumbnails (sharp).
+7. Seeds: cria admin + users + partners + experiences + charities + alguns bookings/donations.
+8. Testes: jest + RTL + cypress (ex.: signup, comprar stub stripe, admin aprovar).
+9. Dockerfile multi-stage, docker-compose (app, postgres, adminer), .env.example.
+10. README + deployment-checklist + commits lógicos (verbaixo).
+
+Modelos de dados (resumido)
+---------------------------
+- User (id,name,email,role,profile,stars,...)
+- Experience (id,title,slug,description,price,tags,partnerId,isActive,...)
+- Partner, Booking, Subscription, Donation, Charity, Review, Media, QuestionnaireResponse, AuditLog.
+(Usa o schema Prisma já planeado — inclui relações e enums.)
+
+APIs principais (rotas)
+-----------------------
+- Public: GET /api/experiences, GET /api/experiences/[slug], GET /api/charities, POST /api/contact
+- Auth: /api/auth/[...nextauth]
+- Bookings/payments: POST /api/bookings -> cria PENDING + Stripe Checkout, POST /api/webhooks/stripe
+- Subscriptions: POST /api/subscriptions/create, GET /api/subscriptions/status
+- Admin: /api/admin/experiences, /api/admin/bookings, /api/admin/donations (protected)
+- Uploads: /api/uploads (local/S3)
+- Questionnaire: POST /api/questionnaire
+
+Fluxos críticos (resumido)
+--------------------------
+- Compra: cria Booking PENDING -> Stripe Checkout -> webhook checkout.session.completed -> marca CONFIRMED, gerar recibo e enviar email.
+- Subscrição: criar Stripe subscription -> webhook invoice.payment_succeeded -> agendar experiência mensal; pause/cancel via Stripe Customer Portal.
+- Doações: ao confirmar booking criar Donation record (5%) e acumular no fundo.
+
+UI/UX e design (diretivas curtinhas)
+-----------------------------------
+- Paleta pastel (azul claro, lilás, bege), accent dourado suave.
+- Tipografia Poppins + Inter/Nunito.
+- Mobile-first, animações suaves (Framer Motion), particles no hero (opcional), CTAs chamativos, microinteractions.
+- Footer fixo com QR Code do Livro de Reclamações (gera SVG responsivo).
+
+DevOps & Tests (breve)
+----------------------
+- GitHub Actions: lint, test, build, docker build. Add TODOs para secrets.
+- Scripts: dev, build, start, lint, test, seed, migrate.
+- Migrations Prisma e seed script `prisma/seed.ts`.
+
+Entrega final pedida ao Codex
+-----------------------------
+1. Gera repositório completo com ficheiros essenciais: package.json, tsconfig, prisma/schema.prisma, prisma/seed.ts, src/app, src/components, lib/stripe, lib/auth, Dockerfile, docker-compose.yml, .github/workflows/ci.yml, README.md, .env.example.
+2. Implementa QRCodeGenerator.tsx que produz SVG apontando para https://www.livroreclamacoes.pt e insere no footer e em /legal com texto legal obrigatório.
+3. Implementa integração Stripe (modo test keys ok) e handlers de webhook seguros (stripe-signature).
+4. Inclui page /legal com texto obrigatório do Livro de Reclamações (pt‑PT, mencionar Decreto‑Lei n.º 156/2005).
+5. Popula seeds, cria commits lógicos: 
+   - feat: scaffold nextjs app
+   - feat: prisma schema
+   - feat: stripe integration
+   - feat: admin panel
+   - test: add jest config
+   - chore: initial fullstack Sonho à Medida app scaffold
+6. Coloca TODOs claros onde forem necessárias chaves secretas, domínio, bucket S3 e decisões humanas.
+7. Garantir microcopy em pt‑PT (labels, botões, emails) e comentários técnicos em inglês aceitáveis.
+
+Instruções passo-a-passo (para o Codex executar)
+------------------------------------------------
+1. Criar scaffold Next.js TypeScript com app router e Tailwind. Commit.
+2. Adicionar Prisma + schema + inicializar migration. Commit.
+3. Adicionar NextAuth config (email + Google) e pages de autenticação. Commit.
+4. Implementar modelo Experience + CRUD endpoints e páginas de listagem/detalhe. Commit.
+5. Implementar Stripe checkout e webhook handler (teste) + bookings flow. Commit.
+6. Implementar subscrições Stripe e UI de planos + customer portal link. Commit.
+7. Implementar uploads media (local) e component QRCodeGenerator, inserir no footer e /legal. Commit.
+8. Implementar admin dashboard básico (ver reservas, aprovar experiencias, gerir doações). Commit.
+9. Adicionar seeds, tests (Jest+RTL), e2e Cypress. Commit.
+10. Criar Dockerfile e docker-compose, .env.example e README com instruções. Commit.
+11. Criar GitHub Actions workflow para CI. Commit.
+12. Último commit: "chore: initial fullstack Sonho à Medida app scaffold".
+
+Notas finais (obrigatório para o Codex)
+---------------------------------------
+- NÃO PERGUNTES: toma decisões sensatas (ex.: valores de planos, estrutura de pastas) e documenta‑as. Usa placeholders para keys e coloca TODOs.  
+- Prioriza um MVP funcional em ambiente de desenvolvimento com Stripe test keys e seed data.  
+- Tudo o texto público em pt‑PT.  
+- Inclui QR code SVG no footer e /legal apontando para https://www.livroreclamacoes.pt (conforme legislação).
+
+FIM

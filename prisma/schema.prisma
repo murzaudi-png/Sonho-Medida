@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  emailVerified DateTime?
+  role          UserRole @default(USER)
+  profile       Json?
+  stars         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  bookings      Booking[]
+  reviews       Review[]
+  subscriptions Subscription[]
+}
+
+enum UserRole {
+  USER
+  PARTNER
+  ADMIN
+}
+
+model Partner {
+  id        String       @id @default(cuid())
+  name      String
+  contact   String
+  email     String
+  verified  Boolean      @default(false)
+  bio       String?
+  location  String?
+  logo      String?
+  experiences Experience[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  description String    @db.Text
+  shortDesc   String
+  category    String
+  tags        String[]
+  priceBase   Float
+  duration    Int?
+  minAge      Int?
+  maxAge      Int?
+  location    Json?
+  isFeatured  Boolean   @default(false)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  partner     Partner?  @relation(fields: [partnerId], references: [id])
+  partnerId   String?
+  reviews     Review[]
+  bookings    Booking[]
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  user            User          @relation(fields: [userId], references: [id])
+  userId          String
+  experience      Experience    @relation(fields: [experienceId], references: [id])
+  experienceId    String
+  date            DateTime
+  status          BookingStatus @default(PENDING)
+  pricePaid       Float
+  stripePaymentId String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  donation        Donation?
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  user                 User     @relation(fields: [userId], references: [id])
+  userId               String
+  stripeSubscriptionId String
+  plan                 String
+  status               String
+  nextBillingDate      DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Donation {
+  id        String   @id @default(cuid())
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  bookingId String?
+  amount    Float
+  charity   Charity? @relation(fields: [charityId], references: [id])
+  charityId String?
+  createdAt DateTime @default(now())
+}
+
+model Charity {
+  id              String   @id @default(cuid())
+  name            String
+  description     String
+  contact         String?
+  beneficiaryStories Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now())
+}
+
+model Review {
+  id           String    @id @default(cuid())
+  user         User      @relation(fields: [userId], references: [id])
+  userId       String
+  experience   Experience @relation(fields: [experienceId], references: [id])
+  experienceId String
+  rating       Int
+  comment      String?
+  createdAt    DateTime  @default(now())
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String
+  type      String
+  ownerType String
+  ownerId   String
+  createdAt DateTime @default(now())
+}
+
+model QuestionnaireResponse {
+  id        String  @id @default(cuid())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String
+  answers   Json
+  tag       String?
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String  @id @default(cuid())
+  action    String
+  actorId   String?
+  details   Json?
+  createdAt DateTime @default(now())
+}
